@@ -42,6 +42,17 @@ namespace Glanceline
             return new SecondScreen(display);
         }
 
+        /// <summary>Today's best score, or the configured benchmark until someone has played.</summary>
+        public static string ScoreToBeat(List<LeaderboardEntry> top, GameConfig cfg)
+        {
+            if (top.Count > 0)
+            {
+                return "TODAY'S BEST: " + top[0].initials + " " + UiKit.Thousands(top[0].score);
+            }
+
+            return cfg.benchmarkScore > 0 ? "TO BEAT: " + cfg.benchmarkLabel + " " + UiKit.Thousands(cfg.benchmarkScore) : "";
+        }
+
         private SecondScreen(int display)
         {
             var canvas = UiKit.Canvas("SecondScreen", 50, display);

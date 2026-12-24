@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Glanceline.Core;
 using NUnit.Framework;
@@ -191,6 +192,58 @@ namespace Glanceline.Tests
                     }
                 }
             }
+        }
+
+        [Test]
+        public void SecondBySecondStrip_AddsUpToTheTotals()
+        {
+            var sim = Play(42, true, 0.25f, true);
+            var stats = sim.Stats;
+            Assert.AreEqual((int)Math.Ceiling(sim.Config.roundSeconds), stats.SecondsRecorded);
+            float sum = 0f;
+            for (int i = 0; i < stats.SecondsRecorded; i++)
+            {
+                Assert.That(stats.TrackingInSecond(i), Is.InRange(0f, 1f));
+                sum += stats.TrackingInSecond(i);
+            }
+
+            Assert.AreEqual(stats.TrackingRatio, sum / stats.SecondsRecorded, 0.02f);
+            Assert.AreEqual(0f, stats.TrackingInSecond(-1));
+            Assert.AreEqual(0f, stats.TrackingInSecond(stats.SecondsRecorded));
+        }
+
+        [Test]
+        public void Marks_MatchTheCounters_AndAreInTimeOrder()
+        {
+            var caller = Play(5, true, 0.3f, true, pressAllies: true).Stats;
+            Assert.AreEqual(caller.Hits, Count(caller, RunMarkKind.Hit));
+            Assert.AreEqual(caller.FalseAlarms, Count(caller, RunMarkKind.FalseAlarm));
+            Assert.That(caller.FalseAlarms, Is.GreaterThan(0));
+
+            var aimOnly = Play(7, true, 0f, false).Stats;
+            Assert.AreEqual(aimOnly.TunnelVisionMisses, Count(aimOnly, RunMarkKind.TunnelVision));
+            Assert.AreEqual(0, Count(aimOnly, RunMarkKind.Miss));
+
+            var idle = Play(9, false, 0f, false).Stats;
+            Assert.AreEqual(idle.Misses, Count(idle, RunMarkKind.Miss));
+
+            float last = 0f;
+            foreach (var m in caller.Marks)
+            {
+                Assert.GreaterOrEqual(m.Time, last);
+                last = m.Time;
+            }
+        }
+
+        private static int Count(RoundStats stats, RunMarkKind kind)
+        {
+            int n = 0;
+            foreach (var m in stats.Marks)
+            {
+                n += m.Kind == kind ? 1 : 0;
+            }
+
+            return n;
         }
 
         [Test]

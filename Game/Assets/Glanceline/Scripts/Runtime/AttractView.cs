@@ -50,7 +50,7 @@ namespace Glanceline
 
             Rule(_titleGroup, 0, ProceduralArt.ThinRing, Palette.Lock, 0f, "AIM", "KEEP YOUR RING\nON THE CORE");
             Rule(_titleGroup, 1, ProceduralArt.Spike, Palette.Threat, 180f, "CALL", "RED SPIKE? PRESS ITS SIDE\nW A S D  OR  ARROWS");
-            Rule(_titleGroup, 2, ProceduralArt.AllyIcon, Palette.Ally, 0f, "HOLD", "BLUE ALLY?\nDON'T PRESS");
+            Rule(_titleGroup, 2, ProceduralArt.AllyIcon, Palette.Ally, 0f, "HOLD", "ROUND ALLY?\nDON'T PRESS");
 
             _cta = UiKit.Label(_titleGroup, "Cta", "CLICK TO PLAY", 56, Palette.Gold).Shadowed(4f);
             _cta.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(ContentX, -488f), new Vector2(1200f, 80f));
@@ -141,10 +141,10 @@ namespace Glanceline
             img.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -42f), new Vector2(52f, 52f));
             img.rectTransform.localRotation = Quaternion.Euler(0f, 0f, iconAngle);
             var h = UiKit.Label(card.transform, "Head", head, 34, color);
-            h.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -84f), new Vector2(360f, 44f));
+            h.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(360f, 44f));
             var b = UiKit.Label(card.transform, "Body", body, 23, Palette.Text);
             b.lineSpacing = 1.1f;
-            b.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -140f), new Vector2(370f, 70f));
+            b.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -128f), new Vector2(370f, 70f));
         }
     }
 }

@@ -109,7 +109,7 @@ namespace Glanceline
             var live = LiveState.Read(_storage.Root);
             long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             bool playing = live != null && live.playing && now - live.updatedUnix < 5;
-            string toBeat = top.Count > 0 ? "TODAY'S BEST: " + top[0].initials + " " + UiKit.Thousands(top[0].score) : "";
+            string toBeat = SecondScreen.ScoreToBeat(top, _cfg);
             _screen.Refresh(top, null, playing, live?.score ?? 0, live?.remaining ?? 0f, _cfg.eventName, toBeat,
                 board.PlaysOnDay(today));
         }

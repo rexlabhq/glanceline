@@ -285,7 +285,7 @@ namespace Glanceline
             _arena.SetActorsVisible(false);
             SetCursorForPlay(false);
             _report = AwarenessReport.Build(_sim.Stats, _sim.Score, _cfg);
-            _results.Present(_report, _board.RankForScore(_report.Score, BoothStorage.Today));
+            _results.Present(_report, _sim.Stats, _cfg, _board.RankForScore(_report.Score, BoothStorage.Today));
         }
 
         private void TickResults(float dt)
@@ -573,9 +573,7 @@ namespace Glanceline
             string today = BoothStorage.Today;
             bool playing = _state == State.Playing || _state == State.Countdown;
             var top = _board.TopForDay(today, 10);
-            string toBeat = top.Count > 0
-                ? "TODAY'S BEST: " + top[0].initials + " " + UiKit.Thousands(top[0].score)
-                : _cfg.benchmarkScore > 0 ? "TO BEAT: " + _cfg.benchmarkLabel + " " + UiKit.Thousands(_cfg.benchmarkScore) : "";
+            string toBeat = SecondScreen.ScoreToBeat(top, _cfg);
             _second.Refresh(top, _state == State.Board ? _savedEntry : null, playing, _sim?.Score ?? 0,
                 _sim?.Remaining ?? _cfg.roundSeconds, _cfg.eventName, toBeat, _board.PlaysOnDay(today));
         }

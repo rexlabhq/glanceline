@@ -56,13 +56,14 @@ namespace Glanceline
             for (int i = 0; i < _rank.Length; i++)
             {
                 bool has = i < n;
-                _rank[i].text = has ? (i + 1) + "." : "";
-                _name[i].text = has ? entries[i].initials : "";
+                bool open = !has && n > 0;
+                _rank[i].text = has || open ? (i + 1) + "." : "";
+                _name[i].text = has ? entries[i].initials : open ? "---" : "";
                 _score[i].text = has ? UiKit.Thousands(entries[i].score) : "";
                 _tag[i].text = has ? entries[i].archetype : "";
                 bool hi = has && highlight != null && ReferenceEquals(entries[i], highlight);
                 _bar[i].color = hi ? Palette.Lock.WithAlpha(0.28f) : (has && i % 2 == 0 ? Color.white.WithAlpha(0.035f) : Color.clear);
-                _name[i].color = hi ? Palette.CoreLocked : Palette.Text;
+                _name[i].color = hi ? Palette.CoreLocked : has ? Palette.Text : Palette.TextDim.WithAlpha(0.25f);
             }
         }
     }

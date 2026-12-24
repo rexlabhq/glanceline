@@ -124,7 +124,7 @@ namespace Glanceline.Core
             switch (r.Archetype)
             {
                 case Archetype.HawkEye:
-                    parts.Add("You tracked and called at the same time. That is pro-level awareness.");
+                    parts.Add("You kept your aim and still read the edges. That is map awareness.");
                     break;
                 case Archetype.LaserFocus:
                     parts.Add(r.TunnelVisionMisses > 0
@@ -149,7 +149,7 @@ namespace Glanceline.Core
             }
             else if (r.AllyPresses >= 3)
             {
-                parts.Add(string.Format(CultureInfo.InvariantCulture, "Hold fire on blue: {0} ally presses.", r.AllyPresses));
+                parts.Add(string.Format(CultureInfo.InvariantCulture, "Hold fire on allies: {0} ally presses.", r.AllyPresses));
             }
             else if (r.Hits >= 5 && r.AverageReactionMs > 0 && r.AverageReactionMs < 450)
             {

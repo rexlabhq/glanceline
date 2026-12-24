@@ -6,13 +6,14 @@ opposite "tunnel vision".
 
 - **Aim:** keep your ring on the drifting core (mouse).
 - **Call:** when a red spike flashes on an edge, press that side: `W A S D` or the arrow keys.
-- **Hold:** blue allies also appear. Do not press for them.
+- **Hold:** round teal allies also appear. Do not press for them.
 
 One run is 75 seconds in three phases (Warmup, Pressure, Overtime). Calls made while your ring is
 locked on the core score extra, so you have to do both at once. At the end you get an
 **Awareness Report**: your archetype (Hawk Eye, Laser Focus, Scanner, Warming Up), aim percentage,
-calls made, reaction time, tunnel-vision misses, a four-side radar that shows your blind side, and
-one line of advice.
+calls made, reaction time, tunnel-vision misses, a four-side radar that shows your blind side,
+a strip that replays the run second by second (where your aim held, which calls you made, where tunnel
+vision cost you one), and one line of advice.
 
 Built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game).
 Not affiliated with or endorsed by Cloud9 or JetBrains.

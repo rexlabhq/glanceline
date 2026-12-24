@@ -99,10 +99,9 @@ namespace Glanceline.Core
                 Raise(new RoundEvent { Type = _onTarget ? RoundEventType.LockGained : RoundEventType.LockLost, Position = CorePosition });
             }
 
-            _stats.TotalTime += dt;
+            _stats.RecordTime(_elapsed - dt, dt, _onTarget);
             if (_onTarget)
             {
-                _stats.OnTargetTime += dt;
                 _score += _cfg.trackingPointsPerSecond * dt * Multiplier;
             }
 
@@ -176,6 +175,7 @@ namespace Glanceline.Core
                 _stats.MaxComboSteps = Math.Max(_stats.MaxComboSteps, _comboSteps);
                 _stats.RecordThreatResolved(d);
                 _stats.RecordHit(d, reaction, _onTarget);
+                _stats.RecordMark(RunMarkKind.Hit, _elapsed, d);
                 _active.Remove(threat);
                 Raise(new RoundEvent
                 {
@@ -191,6 +191,7 @@ namespace Glanceline.Core
             {
                 Penalize(_cfg.allyPressPenalty);
                 _stats.AllyPresses++;
+                _stats.RecordMark(RunMarkKind.FalseAlarm, _elapsed, d);
                 _active.Remove(ally);
                 Raise(new RoundEvent
                 {
@@ -214,6 +215,7 @@ namespace Glanceline.Core
             {
                 Penalize(_cfg.wrongSidePenalty);
                 _stats.WrongSide++;
+                _stats.RecordMark(RunMarkKind.FalseAlarm, _elapsed, d);
                 Raise(new RoundEvent
                 {
                     Type = RoundEventType.WrongSide, Direction = d, Position = EdgePoint(d, 0f) * 0.6f,
@@ -224,6 +226,7 @@ namespace Glanceline.Core
             {
                 Penalize(_cfg.strayPressPenalty);
                 _stats.StrayPresses++;
+                _stats.RecordMark(RunMarkKind.FalseAlarm, _elapsed, d);
                 Raise(new RoundEvent
                 {
                     Type = RoundEventType.StrayPress, Direction = d, Position = EdgePoint(d, 0f) * 0.6f,
@@ -254,6 +257,7 @@ namespace Glanceline.Core
                     bool tunnel = s.Age > 0f && s.OnTargetTime / s.Age >= _cfg.tunnelVisionThreshold;
                     _comboSteps = 0;
                     _stats.Misses++;
+                    _stats.RecordMark(tunnel ? RunMarkKind.TunnelVision : RunMarkKind.Miss, _elapsed, s.Direction);
                     _stats.RecordThreatResolved(s.Direction);
                     if (tunnel)
                     {

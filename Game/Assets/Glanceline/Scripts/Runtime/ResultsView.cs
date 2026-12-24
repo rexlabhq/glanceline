@@ -20,6 +20,7 @@ namespace Glanceline
         private readonly Image[] _radarBars = new Image[DirectionUtil.Count];
         private readonly Text[] _radarLabels = new Text[DirectionUtil.Count];
         private readonly Text _blindSide;
+        private readonly RunStrip _strip;
         private readonly Text _note;
         private readonly Text _continue;
         private float _age;
@@ -36,7 +37,7 @@ namespace Glanceline
             var dim = UiKit.Box(_root, "Dim", new Color(0.01f, 0.02f, 0.06f, 0.6f));
             dim.rectTransform.Stretch();
             var panel = UiKit.Panel(_root, "Panel", Palette.Panel, Palette.PanelEdge);
-            panel.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300f, 880f));
+            panel.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300f, 1000f));
             var p = panel.transform;
 
             var head = UiKit.Label(p, "Head", "AWARENESS REPORT", 28, Palette.TextDim);
@@ -57,7 +58,7 @@ namespace Glanceline
 
             _stats = UiKit.Label(p, "Stats", "", 26, Palette.Text, TextAnchor.UpperLeft, FontStyle.Normal);
             _stats.lineSpacing = 1.25f;
-            _stats.rectTransform.Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(94f, -575f), new Vector2(560f, 140f));
+            _stats.rectTransform.Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(94f, -588f), new Vector2(560f, 130f));
 
             // Right column: radar of the four sides.
             var radar = UiKit.Node("Radar", p);
@@ -88,6 +89,8 @@ namespace Glanceline
             _blindSide = UiKit.Label(p, "BlindSide", "", 30, Palette.Bad);
             _blindSide.rectTransform.Place(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-330f, -705f), new Vector2(520f, 40f));
 
+            _strip = new RunStrip(p, new Vector2(94f, -742f), 1112f);
+
             _note = UiKit.Label(p, "Note", "", 30, Palette.Text, TextAnchor.MiddleCenter, FontStyle.Italic);
             _note.horizontalOverflow = HorizontalWrapMode.Wrap;
             _note.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 86f), new Vector2(1150f, 80f));
@@ -98,7 +101,7 @@ namespace Glanceline
 
         public void Show(bool on) => _root.gameObject.SetActive(on);
 
-        public void Present(AwarenessReport r, int rankToday)
+        public void Present(AwarenessReport r, RoundStats stats, GameConfig cfg, int rankToday)
         {
             Show(true);
             _age = 0f;
@@ -130,6 +133,7 @@ namespace Glanceline
 
             _blindSide.text = r.BlindSide.HasValue ? "BLIND SIDE: " + r.BlindSide.Value.SideName() : "NO BLIND SIDE";
             _blindSide.color = r.BlindSide.HasValue ? Palette.Bad : Palette.Good;
+            _strip.Present(stats, cfg);
             _note.text = r.CoachNote;
             _aimFill.rectTransform.sizeDelta = new Vector2(0f, _aimFill.rectTransform.sizeDelta.y);
             _callFill.rectTransform.sizeDelta = new Vector2(0f, _callFill.rectTransform.sizeDelta.y);
@@ -147,6 +151,7 @@ namespace Glanceline
                 _radarBars[i].rectTransform.sizeDelta = new Vector2(34f, RadarLength * _radarTarget[i] * ease);
             }
 
+            _strip.Tick(_age - 0.6f);
             _continue.enabled = canContinue;
             _continue.color = Palette.Gold.WithAlpha(0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f));
         }
@@ -191,7 +196,7 @@ namespace Glanceline
             fill.rectTransform.anchoredPosition = Vector2.zero;
             fill.rectTransform.sizeDelta = new Vector2(0f, 0f);
             value = UiKit.Label(p, caption + "Value", "", 30, Palette.Text, TextAnchor.MiddleLeft);
-            value.rectTransform.Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(94f + BarWidth + 20f, y - 30f), new Vector2(200f, 40f));
+            value.rectTransform.Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(94f + BarWidth + 20f, y - 22f), new Vector2(200f, 40f));
         }
     }
 }
