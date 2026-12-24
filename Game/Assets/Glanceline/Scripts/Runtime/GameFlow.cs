@@ -103,7 +103,7 @@ namespace Glanceline
         {
             float dt = Time.deltaTime;
             float udt = Time.unscaledDeltaTime;
-            bool anyInput = DetectInput();
+            DetectInput();
             HandleOperatorKeys();
             _operator.Tick(udt);
             _hud.Tick(udt);
@@ -118,7 +118,7 @@ namespace Glanceline
             switch (_state)
             {
                 case State.Attract:
-                    TickAttract(dt, anyInput);
+                    TickAttract(dt);
                     break;
                 case State.Countdown:
                     TickCountdown(dt);
@@ -127,10 +127,10 @@ namespace Glanceline
                     TickPlaying(dt);
                     break;
                 case State.Results:
-                    TickResults(dt);
+                    TickResults();
                     break;
                 case State.Initials:
-                    TickInitials(dt);
+                    TickInitials();
                     break;
                 case State.Board:
                     TickBoard();
@@ -167,7 +167,7 @@ namespace Glanceline
             _demoBot.Begin(_demo);
         }
 
-        private void TickAttract(float dt, bool anyInput)
+        private void TickAttract(float dt)
         {
             if (_demo == null || _demo.IsFinished)
             {
@@ -202,7 +202,7 @@ namespace Glanceline
             _arena.ResetVisuals();
             _arena.SetActorsVisible(true);
             _sim = new RoundSimulation(_cfg, NextSeed(), Mathf.Max(1f, _arena.Aspect));
-            _player = _auto != null ? new BotPlayer(NextSeed(), _auto.BotSkill) : (IPlayer)_human;
+            _player = _auto != null ? new BotPlayer(NextSeed(), _auto.BotSkill) : _human;
             _player.Begin(_sim);
             _hud.Show(true);
             _lastCountdown = -1;
@@ -288,7 +288,7 @@ namespace Glanceline
             _results.Present(_report, _sim.Stats, _cfg, _board.RankForScore(_report.Score, BoothStorage.Today));
         }
 
-        private void TickResults(float dt)
+        private void TickResults()
         {
             bool canContinue = _stateTime >= ResultsMinSeconds;
             _results.Tick(Time.unscaledDeltaTime, canContinue);
@@ -311,7 +311,7 @@ namespace Glanceline
             _initials.Present(_report.Score, _board.RankForScore(_report.Score, BoothStorage.Today), "AAA");
         }
 
-        private void TickInitials(float dt)
+        private void TickInitials()
         {
             float left01 = 1f - _stateTime / _cfg.initialsSeconds;
             _initials.Tick(Time.unscaledDeltaTime, left01);
@@ -412,13 +412,7 @@ namespace Glanceline
                 return;
             }
 
-            if (_auto != null)
-            {
-                // Soak: go straight into the next round to exercise the full reset path.
-                EnterAttract();
-                return;
-            }
-
+            // Soak runs come through here too, so every round exercises the full reset path.
             EnterAttract();
         }
 
@@ -532,7 +526,7 @@ namespace Glanceline
             _stateTime = 0f;
         }
 
-        private bool DetectInput()
+        private void DetectInput()
         {
             bool any = Input.anyKeyDown || Input.GetMouseButton(0) || Input.GetMouseButton(1);
             var m = Input.mousePosition;
@@ -546,8 +540,6 @@ namespace Glanceline
             {
                 _lastInput = Time.unscaledTime;
             }
-
-            return any;
         }
 
         private void RefreshAttractBoards()

@@ -77,6 +77,12 @@ The build goes to `Builds/Windows/`.
 Everything you see and hear is generated in code; see `THIRD_PARTY_NOTICES.md` for the one bundled
 third-party asset (the Barlow font, SIL OFL 1.1).
 
+## More
+
+- [Methodology](docs/METHODOLOGY.md): the problem, the scoring and the known limits
+- [Booth guide](docs/BOOTH_GUIDE.md): one page for the person running the stand
+- [AI showcase](AI_SHOWCASE.md): how an AI agent and JetBrains Rider worked together
+
 ## License
 
 MIT, see `LICENSE`. The Barlow font keeps its own license (SIL OFL 1.1).

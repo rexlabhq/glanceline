@@ -43,7 +43,7 @@ namespace Glanceline
         public static Canvas Canvas(string name, int sortingOrder, int targetDisplay = 0)
         {
             var go = new GameObject(name);
-            var canvas = go.AddComponent<UnityEngine.Canvas>();
+            var canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = sortingOrder;
             canvas.targetDisplay = targetDisplay;

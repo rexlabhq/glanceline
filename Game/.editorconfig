@@ -1,0 +1,20 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+end_of_line = unset
+
+# House style: built-in types are written out, so units and precision are visible in the simulation code.
+csharp_style_var_for_built_in_types = false:suggestion
+resharper_suggest_var_or_type_built_in_types_highlighting = none
+
+# Unity assembly definitions set the namespaces, not the folder path under Assets.
+resharper_check_namespace_highlighting = none
+
+# Loops that run every frame stay as loops: LINQ would allocate.
+resharper_loop_can_be_converted_to_query_highlighting = none
+resharper_loop_can_be_converted_to_query_when_method_used_highlighting = none
+resharper_loop_can_be_partly_converted_to_query_highlighting = none
+resharper_foreach_can_be_converted_to_query_using_another_get_enumerator_highlighting = none
+resharper_foreach_can_be_partly_converted_to_query_using_another_get_enumerator_highlighting = none

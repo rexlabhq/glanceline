@@ -17,7 +17,6 @@ namespace Glanceline
             public SpriteRenderer Glow;
             public SpriteRenderer Icon;
             public SpriteRenderer Closing;
-            public int Id;
             public bool Used;
         }
 
@@ -306,7 +305,7 @@ namespace Glanceline
                         break;
                     case RoundEventType.AllyPressed:
                         Burst(pos, Palette.Ally, 12, 2.5f);
-                        _popups.Spawn(pos + DirInward(e.Direction) * 0.9f, "ALLY!  " + e.Points, Palette.Bad, 34, 0.9f);
+                        _popups.Spawn(pos + DirInward(e.Direction) * 0.9f, "ALLY!  " + e.Points, Palette.Bad, 34);
                         _shake.Kick(0.06f);
                         if (audible)
                         {
@@ -379,7 +378,6 @@ namespace Glanceline
                 v.Closing = ProceduralArt.MakeSprite("Closing", v.Root.transform, ProceduralArt.ThinRing, Color.white, 6, true);
             }
 
-            v.Id = s.Id;
             bool threat = s.Kind == SignalKind.Threat;
             v.Icon.sprite = threat ? ProceduralArt.Spike : ProceduralArt.AllyIcon;
             // Arrowheads point at the centre of the screen.

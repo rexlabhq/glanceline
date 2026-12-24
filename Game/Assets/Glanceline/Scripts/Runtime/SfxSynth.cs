@@ -115,9 +115,9 @@ namespace Glanceline
             src.Play();
         }
 
-        private AudioSource NewSource(string name)
+        private AudioSource NewSource(string sourceName)
         {
-            var go = new GameObject(name);
+            var go = new GameObject(sourceName);
             go.transform.SetParent(transform, false);
             var src = go.AddComponent<AudioSource>();
             src.playOnAwake = false;

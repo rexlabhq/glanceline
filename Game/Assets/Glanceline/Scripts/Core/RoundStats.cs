@@ -94,6 +94,8 @@ namespace Glanceline.Core
         }
 
         /// <param name="start">Round time at the start of the step.</param>
+        /// <param name="dt">Length of the step in seconds.</param>
+        /// <param name="onTarget">Whether the ring was on the core during the step.</param>
         internal void RecordTime(float start, float dt, bool onTarget)
         {
             TotalTime += dt;

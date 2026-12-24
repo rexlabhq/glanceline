@@ -36,3 +36,4 @@ Game/Assets/[Ss]treamingAssets/aa/*
 # OS
 .DS_Store
 Thumbs.db
+*.DotSettings.user

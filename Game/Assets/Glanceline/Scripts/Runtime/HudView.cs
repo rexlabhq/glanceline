@@ -13,7 +13,6 @@ namespace Glanceline
         private readonly Text _clock;
         private readonly Text _phase;
         private readonly Image _progressFill;
-        private readonly RectTransform _progressRoot;
         private readonly Text _countdown;
         private readonly Text _countdownHint;
         private readonly Text _banner;
@@ -40,15 +39,15 @@ namespace Glanceline
             _phase = UiKit.Label(_root, "Phase", "WARMUP", 26, Palette.Lock, TextAnchor.UpperRight).Shadowed();
             _phase.rectTransform.Place(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-48f, -136f), new Vector2(400f, 40f));
 
-            _progressRoot = UiKit.Node("Progress", _root);
-            _progressRoot.anchorMin = new Vector2(0f, 1f);
-            _progressRoot.anchorMax = new Vector2(1f, 1f);
-            _progressRoot.pivot = new Vector2(0.5f, 1f);
-            _progressRoot.sizeDelta = new Vector2(0f, 6f);
-            _progressRoot.anchoredPosition = Vector2.zero;
-            var track = UiKit.Box(_progressRoot, "Track", Color.white.WithAlpha(0.08f));
+            var progress = UiKit.Node("Progress", _root);
+            progress.anchorMin = new Vector2(0f, 1f);
+            progress.anchorMax = new Vector2(1f, 1f);
+            progress.pivot = new Vector2(0.5f, 1f);
+            progress.sizeDelta = new Vector2(0f, 6f);
+            progress.anchoredPosition = Vector2.zero;
+            var track = UiKit.Box(progress, "Track", Color.white.WithAlpha(0.08f));
             track.rectTransform.Stretch();
-            _progressFill = UiKit.Box(_progressRoot, "Fill", Palette.Lock.WithAlpha(0.8f));
+            _progressFill = UiKit.Box(progress, "Fill", Palette.Lock.WithAlpha(0.8f));
             _progressFill.rectTransform.anchorMin = Vector2.zero;
             _progressFill.rectTransform.anchorMax = new Vector2(0f, 1f);
             _progressFill.rectTransform.pivot = new Vector2(0f, 0.5f);

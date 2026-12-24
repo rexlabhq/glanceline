@@ -71,6 +71,7 @@ namespace Glanceline
         private Vec2 _reticle;
         private float _wobblePhase;
 
+        /// <param name="seed">Random seed for reaction times and slips.</param>
         /// <param name="skill">0 = clumsy, 1 = near perfect.</param>
         public BotPlayer(int seed, float skill)
         {
