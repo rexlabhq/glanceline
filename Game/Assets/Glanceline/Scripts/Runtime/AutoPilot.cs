@@ -134,7 +134,7 @@ namespace Glanceline
 
         public void Tick(GameFlow.State state, float stateTime)
         {
-            if (_framesDir != null)
+            if (_audio != null)
             {
                 CaptureVideoFrame();
             }
@@ -210,6 +210,7 @@ namespace Glanceline
             {
                 AudioRenderer.Stop();
                 _audio.Dispose();
+                _audio = null;
                 File.WriteAllText(Path.Combine(_framesDir, "audio.txt"), AudioSettings.outputSampleRate + " " + AudioSettings.speakerMode);
             }
 
