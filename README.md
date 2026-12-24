@@ -4,19 +4,27 @@ Glanceline is a booth mini game that measures a real competitive skill: keeping 
 while your eyes read the edges of the screen. Coaches call it map awareness; players call the
 opposite "tunnel vision".
 
+![A threat on the bottom edge during the Pressure phase](docs/img/play.jpg)
+
 - **Aim:** keep your ring on the drifting core (mouse).
 - **Call:** when a red spike flashes on an edge, press that side: `W A S D` or the arrow keys.
 - **Hold:** round teal allies also appear. Do not press for them.
 
-One run is 75 seconds in three phases (Warmup, Pressure, Overtime). Calls made while your ring is
+One run is 75 seconds in three phases (Warmup, Pressure, Overtime). With the countdown and the report it takes
+about 90 seconds, hence the subtitle. Calls made while your ring is
 locked on the core score extra, so you have to do both at once. At the end you get an
 **Awareness Report**: your archetype (Hawk Eye, Laser Focus, Scanner, Warming Up), aim percentage,
 calls made, reaction time, tunnel-vision misses, a four-side radar that shows your blind side,
 a strip that replays the run second by second (where your aim held, which calls you made, where tunnel
 vision cost you one), and one line of advice.
 
+- **Video (2:11, played by the demo bot):** https://youtu.be/UgJ98ArS0N0
+- **Windows build:** [Glanceline-1.0-rc1-windows.zip](https://github.com/rexlabhq/glanceline/raw/downloads/Glanceline-1.0-rc1-windows.zip) (32 MB)
+
 Built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 3 (Event Mini Game).
 Not affiliated with or endorsed by Cloud9 or JetBrains.
+
+![The Awareness Report after a run](docs/img/report.jpg)
 
 ## Booth features
 
@@ -40,7 +48,7 @@ Not affiliated with or endorsed by Cloud9 or JetBrains.
 
 ## Run
 
-Windows build: unzip and run `Glanceline.exe` (fullscreen by default; `Alt+Enter` toggles).
+Windows build (link above): unzip and run `Glanceline.exe` (fullscreen by default; `Alt+Enter` toggles).
 Data (leaderboard, run log, exports) is stored in
 `%USERPROFILE%\AppData\LocalLow\Rex Lab\Glanceline\booth`.
 
