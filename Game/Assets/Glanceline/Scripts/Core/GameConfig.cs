@@ -63,8 +63,8 @@ namespace Glanceline.Core
         public float tunnelVisionThreshold = 0.8f;
 
         // Report thresholds
-        public float goodTrackingRatio = 0.55f;
-        public float goodCalloutRatio = 0.70f;
+        public float goodTrackingRatio = 0.75f;
+        public float goodCalloutRatio = 0.80f;
 
         // Booth flow
         public float idleResetSeconds = 20f;

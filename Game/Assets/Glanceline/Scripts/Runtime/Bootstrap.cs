@@ -57,7 +57,7 @@ namespace Glanceline
             var uiCanvas = UiKit.Canvas("UiCanvas", 10);
             var popupCanvas = UiKit.Canvas("PopupCanvas", 15);
             var overlayCanvas = UiKit.Canvas("OverlayCanvas", 100);
-            if (auto != null && auto.ShotsDir != null)
+            if (auto != null && auto.IsOffscreen)
             {
                 // Screenshot runs render into a texture, so they also work in -batchmode with no window.
                 auto.UseOffscreen(cam, uiCanvas, popupCanvas, overlayCanvas);

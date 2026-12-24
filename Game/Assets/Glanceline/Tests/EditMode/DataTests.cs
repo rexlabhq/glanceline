@@ -146,5 +146,32 @@ namespace Glanceline.Tests
             thin.HitsByDirection[(int)Direction.East] = 1;
             Assert.IsNull(AwarenessReport.FindBlindSide(thin));
         }
+
+        [Test]
+        public void Report_DoesNotCallOneExtraMissABlindSide()
+        {
+            var s = new RoundStats();
+            foreach (var d in DirectionUtil.All)
+            {
+                s.ThreatsByDirection[(int)d] = 8;
+                s.HitsByDirection[(int)d] = 7;
+            }
+
+            s.HitsByDirection[(int)Direction.South] = 5;
+            Assert.IsNull(AwarenessReport.FindBlindSide(s));
+            s.HitsByDirection[(int)Direction.South] = 2;
+            Assert.AreEqual(Direction.South, AwarenessReport.FindBlindSide(s));
+        }
+
+        [Test]
+        public void Classify_NamesTheStrongerSkill_UntilBothTargetsAreMet()
+        {
+            var c = GameConfig.CreateDefault().Sanitize();
+            Assert.AreEqual(Archetype.HawkEye, AwarenessReport.Classify(0.8f, 0.85f, 30, c));
+            Assert.AreEqual(Archetype.LaserFocus, AwarenessReport.Classify(0.95f, 0.7f, 30, c));
+            Assert.AreEqual(Archetype.Scanner, AwarenessReport.Classify(0.5f, 0.75f, 30, c));
+            Assert.AreEqual(Archetype.WarmingUp, AwarenessReport.Classify(0.4f, 0.4f, 30, c));
+            Assert.AreEqual(Archetype.WarmingUp, AwarenessReport.Classify(0f, 0f, 0, c));
+        }
     }
 }

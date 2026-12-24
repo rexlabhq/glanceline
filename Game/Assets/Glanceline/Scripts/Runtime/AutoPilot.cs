@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Profiling;
 
@@ -10,6 +12,7 @@ namespace Glanceline
     /// <summary>
     /// Unattended runs driven from the command line:
     /// <c>-glanceline-shots DIR</c> plays one round with the demo bot and saves screenshots of every screen;
+    /// <c>-glanceline-video DIR</c> plays one round and saves every frame plus the sound for a demo video;
     /// <c>-glanceline-soak N</c> plays N rounds back to back at 4x speed and logs memory per round,
     /// to check that the booth build resets cleanly and does not leak over a long day.
     /// </summary>
@@ -22,8 +25,22 @@ namespace Glanceline
         private RenderTexture _target;
         private Texture2D _readback;
 
-        private AutoPilot(string shotsDir, int soakRounds, string dataRoot)
+        private const int VideoFps = 30;
+        private readonly string _framesDir;
+        private int _frame;
+        private FileStream _audio;
+
+        private AutoPilot(string shotsDir, int soakRounds, string dataRoot, string framesDir)
         {
+            _framesDir = framesDir;
+            if (framesDir != null)
+            {
+                Directory.CreateDirectory(framesDir);
+                float skill = 0.55f;
+                float.TryParse(Arg("-glanceline-skill") ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out float s);
+                BotSkill = s > 0f ? s : skill;
+            }
+
             ShotsDir = shotsDir;
             SoakRounds = soakRounds;
             if (shotsDir != null)
@@ -50,9 +67,10 @@ namespace Glanceline
         public int SoakRounds { get; }
         public int RoundsDone { get; private set; }
         public bool IsSoak => SoakRounds > 0;
-        public float BotSkill => 0.8f;
-        public float AttractWait => IsSoak ? 0.5f : 4.5f;
-        public float ResultsWait => IsSoak ? 0.3f : 4f;
+        public bool IsOffscreen => ShotsDir != null || _framesDir != null;
+        public float BotSkill { get; } = 0.8f;
+        public float AttractWait => IsSoak ? 0.5f : _framesDir != null ? 8f : 4.5f;
+        public float ResultsWait => IsSoak ? 0.3f : _framesDir != null ? 9f : 4f;
         public float InitialsWait => IsSoak ? 0.3f : 3f;
         public float BoardWait => IsSoak ? 0.3f : 3f;
         public string Initials => "REX";
@@ -67,7 +85,8 @@ namespace Glanceline
                 int.TryParse(soak, NumberStyles.Integer, CultureInfo.InvariantCulture, out rounds);
             }
 
-            return shots == null && rounds <= 0 ? null : new AutoPilot(shots, rounds, dataRoot);
+            string frames = Arg("-glanceline-video");
+            return shots == null && frames == null && rounds <= 0 ? null : new AutoPilot(shots, rounds, dataRoot, frames);
         }
 
         public static string Arg(string name)
@@ -90,6 +109,14 @@ namespace Glanceline
         public void UseOffscreen(Camera cam, params Canvas[] canvases)
         {
             _cam = cam;
+            if (_framesDir != null)
+            {
+                // Fixed time step: every rendered frame is exactly one video frame, however slow the machine is.
+                Time.captureFramerate = VideoFps;
+                _audio = File.Create(Path.Combine(_framesDir, "audio.f32"));
+                AudioRenderer.Start();
+            }
+
             _target = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { name = "AutoPilotTarget" };
             _target.Create();
             cam.targetTexture = _target;
@@ -107,6 +134,11 @@ namespace Glanceline
 
         public void Tick(GameFlow.State state, float stateTime)
         {
+            if (_framesDir != null)
+            {
+                CaptureVideoFrame();
+            }
+
             if (ShotsDir == null)
             {
                 return;
@@ -119,6 +151,21 @@ namespace Glanceline
                     Capture(Path.Combine(ShotsDir, s.name + ".png"));
                 }
             }
+        }
+
+        private void CaptureVideoFrame()
+        {
+            int samples = AudioRenderer.GetSampleCountForCaptureFrame() * (AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2);
+            using (var buffer = new NativeArray<float>(samples, Allocator.Temp))
+            {
+                if (AudioRenderer.Render(buffer))
+                {
+                    _audio.Write(MemoryMarshal.AsBytes(buffer.AsReadOnlySpan()));
+                }
+            }
+
+            Capture(Path.Combine(_framesDir, _frame.ToString("00000", CultureInfo.InvariantCulture) + ".jpg"));
+            _frame++;
         }
 
         private void Capture(string path)
@@ -141,7 +188,7 @@ namespace Glanceline
             _readback.ReadPixels(new Rect(0, 0, _target.width, _target.height), 0, 0);
             _readback.Apply(false);
             RenderTexture.active = previous;
-            File.WriteAllBytes(path, _readback.EncodeToPNG());
+            File.WriteAllBytes(path, path.EndsWith(".jpg", StringComparison.Ordinal) ? _readback.EncodeToJPG(93) : _readback.EncodeToPNG());
         }
 
         /// <summary>Called when a round has gone all the way back to the attract screen. True = quit now.</summary>
@@ -159,7 +206,14 @@ namespace Glanceline
                 return RoundsDone >= SoakRounds;
             }
 
-            return ShotsDir != null;
+            if (_framesDir != null)
+            {
+                AudioRenderer.Stop();
+                _audio.Dispose();
+                File.WriteAllText(Path.Combine(_framesDir, "audio.txt"), AudioSettings.outputSampleRate + " " + AudioSettings.speakerMode);
+            }
+
+            return ShotsDir != null || _framesDir != null;
         }
     }
 }

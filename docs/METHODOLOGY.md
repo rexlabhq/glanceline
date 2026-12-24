@@ -30,10 +30,11 @@ validated cognitive or medical test, and the report says nothing about a player 
 
 The Awareness Report is computed from the run only:
 
-- **Archetype.** Two thresholds, aim at 55% and calls at 70%, split players into Hawk Eye (both),
-  Laser Focus (aim only), Scanner (calls only) and Warming Up.
+- **Archetype.** Two targets, 75% aim and 80% calls. Meeting both makes a Hawk Eye. Otherwise the report
+  names the skill that is further along (Laser Focus or Scanner), or Warming Up when both are far off.
 - **Blind side.** The share of calls made on each of the four sides. A side is named only if it had at
-  least two threats and trails the best side by 25 points or more.
+  least four threats, trails the other three together by 25 points or more, and the gap is larger than
+  chance would usually produce (2.4 standard errors).
 - **Second-by-second strip.** One cell per second shows how long the ring was on the core. A marker
   above it shows each call, miss, tunnel-vision miss and false alarm, so players can point at the
   second where they lost the plot.
@@ -45,6 +46,22 @@ The Awareness Report is computed from the run only:
 - The idle screen plays a live round behind three short rules, so people in line learn by watching.
 - Every run builds a new simulation object. Nothing carries over between players.
 - Everything works offline. The leaderboard is written to a temporary file and then swapped in.
+
+## Choosing the numbers
+
+No crowd was available, so `tools/balance` plays hundreds of rounds with simulated players: a first-timer, a
+regular, a strong player, and a regular who often misses the left edge. Their limits (aim delay, hand noise,
+reaction time, attention under load) are our assumptions, not measurements of people. The tool still exposed
+two design errors:
+
+| Standard difficulty | First version | Now |
+|---|---|---|
+| Regular player named Hawk Eye | 90% | 45% |
+| Blind side named when the player has none | 50 to 74% | 5% |
+| Real left-side weakness found | not measured | 67% |
+
+The first blind-side rule compared the worst side with the best one. With about eight threats per side, that
+finds a "weakness" in most players by luck alone.
 
 ## Engineering approach
 
@@ -59,6 +76,6 @@ The Awareness Report is computed from the run only:
 
 ## Known limits
 
-- Difficulty has been tuned with bots and has not yet been balanced with a large group of players.
+- Difficulty is based on simulated players with assumed limits. It has not been checked with real players.
 - Scores depend on screen size and mouse settings, so compare them on one machine.
 - Threats and allies differ in shape as well as colour, but there is no audio-only or one-handed mode.

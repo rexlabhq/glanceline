@@ -11,10 +11,16 @@ namespace Glanceline.Core
     public sealed class AwarenessReport
     {
         /// <summary>Minimum threats on a side before we judge that side.</summary>
-        public const int MinThreatsPerSide = 2;
+        public const int MinThreatsPerSide = 4;
 
-        /// <summary>How far a side must trail the best side to be called a blind side.</summary>
+        /// <summary>How far a side must trail the other three together to be called a blind side.</summary>
         public const float BlindSideGap = 0.25f;
+
+        /// <summary>The gap must also be this many standard errors, so luck alone rarely names a side.</summary>
+        public const float BlindSideSigma = 2.4f;
+
+        /// <summary>Below this share of both targets a run counts as warming up.</summary>
+        public const float WarmingUpShare = 0.7f;
 
         public int Score;
         public float TrackingRatio;
@@ -74,48 +80,62 @@ namespace Glanceline.Core
 
         public static Archetype Classify(float tracking, float callout, int threatsResolved, GameConfig cfg)
         {
-            bool aim = tracking >= cfg.goodTrackingRatio;
-            bool eyes = threatsResolved > 0 && callout >= cfg.goodCalloutRatio;
-            if (aim && eyes)
+            float aim = tracking / Math.Max(0.01f, cfg.goodTrackingRatio);
+            float eyes = threatsResolved > 0 ? callout / Math.Max(0.01f, cfg.goodCalloutRatio) : 0f;
+            if (aim >= 1f && eyes >= 1f)
             {
                 return Archetype.HawkEye;
             }
 
-            if (aim)
+            if (aim < WarmingUpShare && eyes < WarmingUpShare)
             {
-                return Archetype.LaserFocus;
+                return Archetype.WarmingUp;
             }
 
-            return eyes ? Archetype.Scanner : Archetype.WarmingUp;
+            // Not there on both yet: name the skill that is further along.
+            return aim >= eyes ? Archetype.LaserFocus : Archetype.Scanner;
         }
 
+        /// <summary>
+        /// The side with the lowest call rate, but only when the gap to the other sides is larger than chance
+        /// would usually produce. A round has few threats per side, so a plain percentage gap names a "blind
+        /// side" for most players who do not have one (see tools/balance).
+        /// </summary>
         public static Direction? FindBlindSide(RoundStats stats)
         {
-            float best = -1f;
-            float worst = 2f;
             Direction? worstSide = null;
+            float worst = 2f;
+            int threats = 0;
+            int hits = 0;
             foreach (var d in DirectionUtil.All)
             {
-                if (stats.ThreatsByDirection[(int)d] < MinThreatsPerSide)
-                {
-                    continue;
-                }
-
+                threats += stats.ThreatsByDirection[(int)d];
+                hits += stats.HitsByDirection[(int)d];
                 float ratio = stats.DirectionRatio(d);
-                best = Math.Max(best, ratio);
-                if (ratio < worst)
+                if (stats.ThreatsByDirection[(int)d] >= MinThreatsPerSide && ratio < worst)
                 {
                     worst = ratio;
                     worstSide = d;
                 }
             }
 
-            if (worstSide == null || best < 0f)
+            if (worstSide == null)
             {
                 return null;
             }
 
-            return best - worst >= BlindSideGap ? worstSide : null;
+            int n = stats.ThreatsByDirection[(int)worstSide.Value];
+            int others = threats - n;
+            if (others < MinThreatsPerSide)
+            {
+                return null;
+            }
+
+            float rest = (float)(hits - stats.HitsByDirection[(int)worstSide.Value]) / others;
+            float gap = rest - worst;
+            float pooled = (float)hits / threats;
+            double chance = Math.Sqrt(pooled * (1f - pooled) * (1f / n + 1f / others));
+            return gap >= BlindSideGap && gap >= BlindSideSigma * chance ? worstSide : null;
         }
 
         private static string ComposeNote(AwarenessReport r, RoundStats stats)
@@ -129,12 +149,12 @@ namespace Glanceline.Core
                 case Archetype.LaserFocus:
                     parts.Add(r.TunnelVisionMisses > 0
                         ? string.Format(CultureInfo.InvariantCulture,
-                            "Great aim, but tunnel vision cost you {0} call{1}. Glance at the edges every two seconds.",
+                            "Your aim is ahead of your eyes: tunnel vision cost you {0} call{1}. Keep glancing at the edges.",
                             r.TunnelVisionMisses, r.TunnelVisionMisses == 1 ? "" : "s")
-                        : "Great aim. Now let your eyes leave the crosshair for a split second.");
+                        : "Your aim is ahead of your eyes. Let them leave the crosshair for a split second.");
                     break;
                 case Archetype.Scanner:
-                    parts.Add("You catch almost everything. Now keep your crosshair home while your eyes do the work.");
+                    parts.Add("You read the edges well. Now keep your crosshair home while your eyes do the work.");
                     break;
                 default:
                     parts.Add("Lock the core first, then start glancing at the edges. Run two always feels easier.");

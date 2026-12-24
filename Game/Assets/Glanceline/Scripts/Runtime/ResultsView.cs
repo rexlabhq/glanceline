@@ -131,7 +131,7 @@ namespace Glanceline
                 _radarLabels[i].color = blind ? Palette.Bad : Palette.Text;
             }
 
-            _blindSide.text = r.BlindSide.HasValue ? "BLIND SIDE: " + r.BlindSide.Value.SideName() : "NO BLIND SIDE";
+            _blindSide.text = r.BlindSide.HasValue ? "BLIND SIDE: " + r.BlindSide.Value.SideName() : "NO CLEAR BLIND SIDE";
             _blindSide.color = r.BlindSide.HasValue ? Palette.Bad : Palette.Good;
             _strip.Present(stats, cfg);
             _note.text = r.CoachNote;
@@ -172,8 +172,8 @@ namespace Glanceline
             switch (a)
             {
                 case Archetype.HawkEye: return "Aim steady. Eyes everywhere.";
-                case Archetype.LaserFocus: return "Deadly aim, narrow view.";
-                case Archetype.Scanner: return "Sees everything. Aim drifts.";
+                case Archetype.LaserFocus: return "Aim first, narrow view.";
+                case Archetype.Scanner: return "Eyes first. Aim drifts.";
                 default: return "Every pro started here.";
             }
         }

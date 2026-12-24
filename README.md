@@ -51,6 +51,7 @@ Command-line options:
 | `-glanceline-data DIR` | Store leaderboard and logs in `DIR` |
 | `-glanceline-board` | Board-only window that reads the game's data folder |
 | `-glanceline-shots DIR` | Play one round with the demo bot and save 1920x1080 screenshots of every screen (renders offscreen, works with `-batchmode`) |
+| `-glanceline-video DIR` | Play one round with the demo bot and save every frame (30 fps) and the sound to `DIR`; `-glanceline-skill 0..1` sets how good the bot is |
 | `-glanceline-soak N` | Play N bot rounds back to back at 4x speed and log memory per round to `soak.csv` |
 
 ## Build from source
@@ -72,6 +73,7 @@ The build goes to `Builds/Windows/`.
 | `Game/Assets/Glanceline/Scripts/Core` | Pure C# rules with no engine references: round simulation, scoring, awareness report, leaderboard, initials filter, CSV log. Deterministic for a given seed. |
 | `Game/Assets/Glanceline/Scripts/Runtime` | Unity layer: rendering, procedural sprites, synthesized audio, UI screens, booth state machine, storage, autopilot. |
 | `Game/Assets/Glanceline/Scripts/Editor` | Reproducible project setup and batch build. |
+| `tools/balance` | Plays rounds with simulated players to choose difficulty and check the report. |
 | `Game/Assets/Glanceline/Tests/EditMode` | NUnit tests for the core rules and data. |
 
 Everything you see and hear is generated in code; see `THIRD_PARTY_NOTICES.md` for the one bundled

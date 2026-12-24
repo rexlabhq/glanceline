@@ -46,3 +46,11 @@ style suggestions that we left alone.
 Running the EditMode tests from Rider without the Unity Editor open failed 29 out of 29 with
 `BadImageFormatException`: outside Unity, the test process loads reference assemblies that cannot be
 executed. The same tests pass 29 out of 29 in Unity's own runner, so that is where they run.
+
+## Second pass, 25 December 2026: testing the report itself
+
+No crowd was available, so the agent wrote `tools/balance`, which plays rounds with simulated players whose
+weaknesses are known in advance. It showed that the report named a "blind side" for 50 to 74% of players who
+had none, and called 90% of regular players Hawk Eye. Both rules were rewritten (see `docs/METHODOLOGY.md`).
+
+Rider then inspected the changed code again: 0 errors, 0 warnings.
